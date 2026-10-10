@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.4.0] - 2026-10-10
+
+### Added
+
+- A check for ASE 1.9.9.13 to disable this extension.
+
+### Changes
+
+- Turned project into a proper Unity UPM package.
+
+### Fixed
+
+- Compile errors in ASE 1.9.9.13.
+
 ## [1.3.0] - 2024-07-23
 
 ### Added
@@ -45,6 +59,7 @@
 
 ### This is the initial release of the *ASE Color Debug* package.
 
+[1.4.0]: https://github.com/Nestorboy/ASE-Color-Debug/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Nestorboy/ASE-Color-Debug/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Nestorboy/ASE-Color-Debug/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Nestorboy/ASE-Color-Debug/compare/v1.0.0...v1.1.0
