@@ -1,11 +1,22 @@
 using AmplifyShaderEditor;
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 
 namespace Nessie.ASE.Editor
 {
     public static class ASEExtensions
     {
+        private const string PREVIEW_RECT = "m_previewRect";
+        private const string PREVIEW_CHANNELS = "m_previewChannels";
+        private const string DRAW_PREVIEW = "m_drawPreview";
+
+        private static readonly Type _parentNodeType = typeof(ParentNode);
+        private static readonly FieldInfo _previewRectField = _parentNodeType.GetField(PREVIEW_RECT, ReflectionUtils.PRIVATE);
+        private static readonly FieldInfo _previewChannelsField = _parentNodeType.GetField(PREVIEW_CHANNELS, ReflectionUtils.PRIVATE);
+        private static readonly FieldInfo _drawPreviewField = _parentNodeType.GetField(DRAW_PREVIEW, ReflectionUtils.PRIVATE);
+
         public static ParentNode GetActiveNode(Vector2 mousePos, List<ParentNode> nodes)
         {
             int nodeCount = nodes.Count;
@@ -26,9 +37,9 @@ namespace Nessie.ASE.Editor
             return null;
         }
 
-        public static Rect GetPreviewRect(this ParentNode node) => ReflectionUtils.GetPrivateField<Rect>(node, "m_previewRect");
+        public static Rect GetPreviewRect(this ParentNode node) => (Rect)_previewRectField.GetValue(node);
 
-        public static bool[] GetPreviewChannels(this ParentNode node) => ReflectionUtils.GetPrivateField<bool[]>(typeof(ParentNode), node, "m_previewChannels");
+        public static bool[] GetPreviewChannels(this ParentNode node) => (bool[])_previewChannelsField.GetValue(node);
 
         public static int GetActiveChannels(this ParentNode node)
         {
@@ -59,7 +70,7 @@ namespace Nessie.ASE.Editor
             }
 
             bool isTextureNode = node.GetType().IsSubclassOf(typeof(TexturePropertyNode));
-            return isTextureNode ? ((TexturePropertyNode)node).IsValid : ReflectionUtils.GetPrivateField<bool>(node, "m_drawPreview");
+            return isTextureNode ? ((TexturePropertyNode)node).IsValid : (bool)_drawPreviewField.GetValue(node);
         }
     }
 }

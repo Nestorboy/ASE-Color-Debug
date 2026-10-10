@@ -17,6 +17,10 @@ namespace Nessie.ASE.Editor
 
         private const string HARMONY_ID = "Nessie.ASE.ColorDebugPatch";
 
+        private const string GLOBAL_EVENT_HANDLER = "globalEventHandler";
+
+        private static readonly FieldInfo _globalEventHandlerField = typeof(EditorApplication).GetField(GLOBAL_EVENT_HANDLER, ReflectionUtils.PRIVATE_STATIC);
+
         private static Texture2D _previewPixel;
 
         private static readonly bool _didBindKeyPress;
@@ -53,14 +57,10 @@ namespace Nessie.ASE.Editor
         {
             AssemblyReloadEvents.afterAssemblyReload += PostAssemblyReload;
 
-            FieldInfo info = typeof(EditorApplication).GetField("globalEventHandler", ReflectionUtils.PRIVATE_STATIC);
-            if (info != null)
-            {
-                EditorApplication.CallbackFunction value = (EditorApplication.CallbackFunction)info.GetValue(null);
-                value += OnGlobalKeyPress;
-                info.SetValue(null, value);
-                _didBindKeyPress = true;
-            }
+            EditorApplication.CallbackFunction value = (EditorApplication.CallbackFunction)_globalEventHandlerField.GetValue(null);
+            value += OnGlobalKeyPress;
+            _globalEventHandlerField.SetValue(null, value);
+            _didBindKeyPress = true;
         }
 
         private static void PostAssemblyReload()
