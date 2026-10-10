@@ -3,6 +3,7 @@ using HarmonyLib;
 using System;
 using System.Globalization;
 using System.Reflection;
+using System.Text;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
@@ -18,6 +19,8 @@ namespace Nessie.ASE.Editor
         private const string HARMONY_ID = "Nessie.ASE.ColorDebugPatch";
 
         private const string GLOBAL_EVENT_HANDLER = "globalEventHandler";
+
+        private static readonly string[] _colorPrefixes = { "R", "G", "B", "A" };
 
         private static readonly FieldInfo _globalEventHandlerField = typeof(EditorApplication).GetField(GLOBAL_EVENT_HANDLER, ReflectionUtils.PRIVATE_STATIC);
 
@@ -201,12 +204,10 @@ namespace Nessie.ASE.Editor
 
         private static string FormatColorTooltip(ParentNode node, Color color)
         {
-            string[] colorPrefix = { "R", "G", "B", "A" };
-
             bool[] previewChannels = node.GetPreviewChannels();
             int activeChannels = node.GetActiveChannels();
             int usedChannels = 0;
-            string labelText = "";
+            StringBuilder labelText = new();
             for (int i = 0; i < activeChannels; i++)
             {
                 if (!previewChannels[i])
@@ -214,12 +215,18 @@ namespace Nessie.ASE.Editor
                     continue;
                 }
 
-                string colorString = $"{colorPrefix[i]}: {color[i].ToString(CultureInfo.InvariantCulture)}";
-                labelText += usedChannels >= 1 ? $"\n{colorString}" : colorString;
+                if (usedChannels > 0)
+                {
+                    labelText.AppendLine();
+                }
+
+                string colorPrefix = _colorPrefixes[i];
+                string colorValue = color[i].ToString(CultureInfo.InvariantCulture);
+                labelText.Append(colorPrefix).Append(": ").Append(colorValue);
                 usedChannels++;
             }
 
-            return usedChannels == 0 ? null : labelText;
+            return usedChannels == 0 ? null : labelText.ToString();
         }
 
         #endregion Tooltip Methods
