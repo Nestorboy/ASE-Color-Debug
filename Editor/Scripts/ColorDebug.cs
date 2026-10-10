@@ -58,12 +58,52 @@ namespace Nessie.ASE.Editor
 
         static ColorDebug()
         {
+            if (HasOfficialSupport())
+            {
+                StringBuilder deprecatedMsg = new();
+                deprecatedMsg
+                    .Append("ASE Color Debug does not support Amplify Shader Editor 1.9.9.13 or above.")
+                    .AppendLine()
+                    .Append("As of ASE 1.9.9.13, there is now official support for node preview debugging.")
+                    .AppendLine()
+                    .Append("If everyone using the project is using a newer version of ASE, please remove the ASE Color Debug package.");
+                Debug.LogWarning(deprecatedMsg.ToString());
+                return;
+            }
+
             AssemblyReloadEvents.afterAssemblyReload += PostAssemblyReload;
 
             EditorApplication.CallbackFunction value = (EditorApplication.CallbackFunction)_globalEventHandlerField.GetValue(null);
             value += OnGlobalKeyPress;
             _globalEventHandlerField.SetValue(null, value);
             _didBindKeyPress = true;
+        }
+
+        private static bool HasOfficialSupport()
+        {
+            // Last supported version.
+            const byte major = 1;
+            const byte minor = 9;
+            const byte release = 9;
+            const byte revision = 12;
+#pragma warning disable CS0162 // Unreachable code detected
+            return VersionInfo.Major switch
+            {
+                > major => true,
+                < major => false,
+                _ => VersionInfo.Minor switch
+                {
+                    > minor => true,
+                    < minor => false,
+                    _ => VersionInfo.Release switch
+                    {
+                        > release => true,
+                        < release => false,
+                        _ => VersionInfo.Revision > revision,
+                    },
+                },
+            };
+#pragma warning restore CS0162 // Unreachable code detected
         }
 
         private static void PostAssemblyReload()
