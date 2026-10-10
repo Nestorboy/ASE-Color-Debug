@@ -154,7 +154,7 @@ namespace Nessie.ASE.Editor
             RenderTexture previousRT = RenderTexture.active;
             RenderTexture.active = node.PreviewTexture;
             Vector2 texelPos = PointToTexelCoordinate(mousePos, previewRect, node.PreviewTexture);
-            PreviewPixel.ReadPixels(new Rect(texelPos.x, texelPos.y, 1, 1), 0, 0, false);
+            PreviewPixel.ReadPixels(new Rect(texelPos.x, texelPos.y, 1f, 1f), 0, 0, false);
             RenderTexture.active = previousRT;
 
             // Each channel is represented with a full 32-bit float.
@@ -186,18 +186,14 @@ namespace Nessie.ASE.Editor
 
         private static void DrawColorTooltip(ParentNode node, Vector2 mousePos, Color color)
         {
-            string tooltip = FormatColorTooltip(node, color);
-            if (tooltip == null)
-            {
-                tooltip = "No channels";
-            }
+            string tooltip = FormatColorTooltip(node, color) ?? "No channels";
 
             GUIStyle tooltipStyle = EditorStyles.ColorTooltip;
             Vector2 rectSize = tooltipStyle.CalcSize(new GUIContent(tooltip));
             Rect labelRect = new(
                 mousePos.x + EditorGUIUtility.singleLineHeight / 1.5f,
                 mousePos.y + EditorGUIUtility.singleLineHeight / 1.5f,
-                rectSize.x + 1,
+                rectSize.x + 1f,
                 rectSize.y);
 
             GUI.Label(labelRect, tooltip, tooltipStyle);

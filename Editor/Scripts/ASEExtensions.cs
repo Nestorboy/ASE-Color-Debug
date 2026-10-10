@@ -43,23 +43,19 @@ namespace Nessie.ASE.Editor
 
         public static int GetActiveChannels(this ParentNode node)
         {
-            switch (node.OutputPorts[0].DataType)
+            return node.OutputPorts[0].DataType switch
             {
-                case WirePortDataType.FLOAT:
-                    return 1;
-                case WirePortDataType.FLOAT2:
-                    return 2;
-                case WirePortDataType.COLOR:
-                case WirePortDataType.FLOAT4:
-                case WirePortDataType.SAMPLER1D:
-                case WirePortDataType.SAMPLER2D:
-                case WirePortDataType.SAMPLER3D:
-                case WirePortDataType.SAMPLERCUBE:
-                case WirePortDataType.SAMPLER2DARRAY:
-                    return 4;
-                default:
-                    return 3;
-            }
+                WirePortDataType.FLOAT => 1,
+                WirePortDataType.FLOAT2 => 2,
+                WirePortDataType.COLOR or
+                    WirePortDataType.FLOAT4 or
+                    WirePortDataType.SAMPLER1D or
+                    WirePortDataType.SAMPLER2D or
+                    WirePortDataType.SAMPLER3D or
+                    WirePortDataType.SAMPLERCUBE or
+                    WirePortDataType.SAMPLER2DARRAY => 4,
+                _ => 3,
+            };
         }
 
         public static bool IsPreviewVisible(this ParentNode node)
@@ -69,8 +65,12 @@ namespace Nessie.ASE.Editor
                 return false;
             }
 
-            bool isTextureNode = node.GetType().IsSubclassOf(typeof(TexturePropertyNode));
-            return isTextureNode ? ((TexturePropertyNode)node).IsValid : (bool)_drawPreviewField.GetValue(node);
+            if (node is TexturePropertyNode textureNode)
+            {
+                return textureNode.IsValid;
+            }
+
+            return (bool)_drawPreviewField.GetValue(node);
         }
     }
 }
