@@ -1,0 +1,11 @@
+{
+  "name": "sh.nessie.ase-color-debug",
+  "version": "1.3.0",
+  "displayName": "ASE Color Debug",
+  "description": "A custom Amplify Shader Editor feature which enables the ability to display the color values of a given pixel from a node preview.",
+  "license": "MIT",
+  "author": {
+    "name": "Nestorboy",
+    "url": "https://github.com/Nestorboy"
+  }
+}
