@@ -78,7 +78,9 @@ namespace Nessie.ASE.Editor
         [HarmonyPatch(typeof(AmplifyShaderEditorWindow), nameof(AmplifyShaderEditorWindow.UpdateNodePreviewListAndTime))]
         private static class PatchWindowUpdate
         {
+            // ReSharper disable InconsistentNaming
             private static void Prefix(AmplifyShaderEditorWindow __instance, ref bool ___m_repaintIsDirty)
+                // ReSharper restore InconsistentNaming
             {
                 if (!UseHotkey || !_didBindKeyPress)
                 {
@@ -106,7 +108,9 @@ namespace Nessie.ASE.Editor
         [HarmonyPatch(typeof(AmplifyShaderEditorWindow), "OnGUI")]
         private static class PatchWindowOnGUI
         {
+            // ReSharper disable InconsistentNaming
             private static void Postfix(ParentGraph ___m_customGraph, ParentGraph ___m_mainGraphInstance, Vector2 ___m_currentMousePos2D)
+                // ReSharper restore InconsistentNaming
             {
                 if (!_tooltipActive)
                 {
