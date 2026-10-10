@@ -76,8 +76,10 @@ namespace Nessie.ASE.Editor
         private static void OnGlobalKeyPress() => _isHoldingHotkey = Event.current != null && Event.current.control;
 
         [HarmonyPatch(typeof(AmplifyShaderEditorWindow), nameof(AmplifyShaderEditorWindow.UpdateNodePreviewListAndTime))]
+        // ReSharper disable once UnusedType.Local
         private static class PatchWindowUpdate
         {
+            // ReSharper disable once UnusedMember.Local
             // ReSharper disable InconsistentNaming
             private static void Prefix(AmplifyShaderEditorWindow __instance, ref bool ___m_repaintIsDirty)
                 // ReSharper restore InconsistentNaming
@@ -106,8 +108,10 @@ namespace Nessie.ASE.Editor
         }
 
         [HarmonyPatch(typeof(AmplifyShaderEditorWindow), "OnGUI")]
+        // ReSharper disable once UnusedType.Local
         private static class PatchWindowOnGUI
         {
+            // ReSharper disable once UnusedMember.Local
             // ReSharper disable InconsistentNaming
             private static void Postfix(ParentGraph ___m_customGraph, ParentGraph ___m_mainGraphInstance, Vector2 ___m_currentMousePos2D)
                 // ReSharper restore InconsistentNaming
@@ -129,8 +133,10 @@ namespace Nessie.ASE.Editor
         }
 
         [HarmonyPatch(typeof(AmplifyShaderEditorWindow), nameof(AmplifyShaderEditorWindow.OnDisable))]
+        // ReSharper disable once UnusedType.Local
         private static class PatchDisable
         {
+            // ReSharper disable once UnusedMember.Local
             private static void Postfix()
             {
                 if (_previewPixel == null)
