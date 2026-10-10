@@ -1,9 +1,12 @@
-﻿using System;
+﻿using AmplifyShaderEditor;
+using HarmonyLib;
+using System;
 using System.Globalization;
+using System.Reflection;
 using UnityEditor;
 using UnityEngine;
-using HarmonyLib;
-using AmplifyShaderEditor;
+using UnityEngine.Experimental.Rendering;
+using Object = UnityEngine.Object;
 
 namespace Nessie.ASE.Editor
 {
@@ -16,10 +19,10 @@ namespace Nessie.ASE.Editor
 
         private static Texture2D m_previewPixel;
 
-        private static bool m_didBindKeyPress;
+        private static readonly bool m_didBindKeyPress;
         private static bool m_isHoldingHotkey;
         private static bool m_tooltipActive;
-        
+
         #endregion Private Fields
 
         #region Public Properties
@@ -31,10 +34,12 @@ namespace Nessie.ASE.Editor
             get
             {
                 if (m_previewPixel == null)
+                {
                     m_previewPixel = new Texture2D(
                         1, 1,
-                        UnityEngine.Experimental.Rendering.GraphicsFormat.R32G32B32A32_SFloat,
-                        UnityEngine.Experimental.Rendering.TextureCreationFlags.None);
+                        GraphicsFormat.R32G32B32A32_SFloat,
+                        TextureCreationFlags.None);
+                }
 
                 return m_previewPixel;
             }
@@ -47,8 +52,8 @@ namespace Nessie.ASE.Editor
         static ColorDebug()
         {
             AssemblyReloadEvents.afterAssemblyReload += PostAssemblyReload;
-            
-            System.Reflection.FieldInfo info = typeof(EditorApplication).GetField("globalEventHandler", ReflectionUtils.PrivateStatic);
+
+            FieldInfo info = typeof(EditorApplication).GetField("globalEventHandler", ReflectionUtils.PrivateStatic);
             if (info != null)
             {
                 EditorApplication.CallbackFunction value = (EditorApplication.CallbackFunction)info.GetValue(null);
@@ -60,25 +65,28 @@ namespace Nessie.ASE.Editor
 
         private static void PostAssemblyReload()
         {
-            Harmony harmony = new Harmony(m_harmonyID);
+            Harmony harmony = new(m_harmonyID);
 
             harmony.PatchAll();
         }
 
-        private static void OnGlobalKeyPress()
-        {
-            m_isHoldingHotkey = Event.current != null && Event.current.control;
-        }
+        private static void OnGlobalKeyPress() => m_isHoldingHotkey = Event.current != null && Event.current.control;
 
         [HarmonyPatch(typeof(AmplifyShaderEditorWindow), nameof(AmplifyShaderEditorWindow.UpdateNodePreviewListAndTime))]
         private static class PatchWindowUpdate
         {
             private static void Prefix(AmplifyShaderEditorWindow __instance, ref bool ___m_repaintIsDirty)
             {
-                if (!UseHotkey || !m_didBindKeyPress) return;
-                
-                if (UIUtils.CurrentWindow != __instance) return;
-                
+                if (!UseHotkey || !m_didBindKeyPress)
+                {
+                    return;
+                }
+
+                if (UIUtils.CurrentWindow != __instance)
+                {
+                    return;
+                }
+
                 if (m_isHoldingHotkey)
                 {
                     m_tooltipActive = true;
@@ -97,12 +105,18 @@ namespace Nessie.ASE.Editor
         {
             private static void Postfix(ParentGraph ___m_customGraph, ParentGraph ___m_mainGraphInstance, Vector2 ___m_currentMousePos2D)
             {
-                if (!m_tooltipActive) return;
-                
+                if (!m_tooltipActive)
+                {
+                    return;
+                }
+
                 ParentGraph currentGraph = ___m_customGraph ? ___m_customGraph : ___m_mainGraphInstance;
                 ParentNode node = ASEExtensions.GetActiveNode(___m_currentMousePos2D, currentGraph.AllNodes);
-                if (!node) return;
-                
+                if (!node)
+                {
+                    return;
+                }
+
                 ShowColorTooltip(___m_currentMousePos2D, node);
             }
         }
@@ -113,7 +127,9 @@ namespace Nessie.ASE.Editor
             private static void Postfix()
             {
                 if (m_previewPixel == null)
-                    UnityEngine.Object.DestroyImmediate(PreviewPixel);
+                {
+                    Object.DestroyImmediate(PreviewPixel);
+                }
             }
         }
 
@@ -133,7 +149,7 @@ namespace Nessie.ASE.Editor
             {
                 return;
             }
-            
+
             // Push a single pixel from a RT into a Tex2D.
             RenderTexture previousRT = RenderTexture.active;
             RenderTexture.active = node.PreviewTexture;
@@ -156,12 +172,9 @@ namespace Nessie.ASE.Editor
 
             return normalizedRectPos * new Vector2(texture.width, texture.height);
         }
-        
-        private static Vector2 PointToRectNormalized(Vector2 point, Rect rect)
-        {
-            return (point - new Vector2(rect.x, rect.y)) / new Vector2(rect.width, rect.height);
-        }
-        
+
+        private static Vector2 PointToRectNormalized(Vector2 point, Rect rect) => (point - new Vector2(rect.x, rect.y)) / new Vector2(rect.width, rect.height);
+
         private static Color UnpackColor(byte[] bytes)
         {
             float r = BitConverter.ToSingle(bytes, 0);
@@ -174,36 +187,42 @@ namespace Nessie.ASE.Editor
         private static void DrawColorTooltip(ParentNode node, Vector2 mousePos, Color color)
         {
             string tooltip = FormatColorTooltip(node, color);
-            if (tooltip == null) tooltip = "No channels";
+            if (tooltip == null)
+            {
+                tooltip = "No channels";
+            }
 
             GUIStyle tooltipStyle = EditorStyles.ColorTooltip;
             Vector2 rectSize = tooltipStyle.CalcSize(new GUIContent(tooltip));
-            Rect labelRect = new Rect(
-                mousePos.x + EditorGUIUtility.singleLineHeight / 1.5f, 
+            Rect labelRect = new(
+                mousePos.x + EditorGUIUtility.singleLineHeight / 1.5f,
                 mousePos.y + EditorGUIUtility.singleLineHeight / 1.5f,
                 rectSize.x + 1,
                 rectSize.y);
 
             GUI.Label(labelRect, tooltip, tooltipStyle);
         }
-        
+
         private static string FormatColorTooltip(ParentNode node, Color color)
         {
-            string[] colorPrefix = new string[] { "R", "G", "B", "A" };
-            
+            string[] colorPrefix = { "R", "G", "B", "A" };
+
             bool[] previewChannels = node.GetPreviewChannels();
             int activeChannels = node.GetActiveChannels();
             int usedChannels = 0;
             string labelText = "";
             for (int i = 0; i < activeChannels; i++)
             {
-                if (!previewChannels[i]) continue;
-                
+                if (!previewChannels[i])
+                {
+                    continue;
+                }
+
                 string colorString = $"{colorPrefix[i]}: {color[i].ToString(CultureInfo.InvariantCulture)}";
                 labelText += usedChannels >= 1 ? $"\n{colorString}" : colorString;
                 usedChannels++;
             }
-            
+
             return usedChannels == 0 ? null : labelText;
         }
 

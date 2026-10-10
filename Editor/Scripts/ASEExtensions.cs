@@ -1,5 +1,5 @@
-using System.Collections.Generic;
 using AmplifyShaderEditor;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Nessie.ASE.Editor
@@ -12,23 +12,24 @@ namespace Nessie.ASE.Editor
             for (int i = nodeCount - 1; i >= 0; i--)
             {
                 ParentNode node = nodes[i];
-                if (!node.IsVisible || node.IsMoving) continue;
-                if (node.GlobalPosition.Contains(mousePos)) return node;
+                if (!node.IsVisible || node.IsMoving)
+                {
+                    continue;
+                }
+
+                if (node.GlobalPosition.Contains(mousePos))
+                {
+                    return node;
+                }
             }
 
             return null;
         }
 
-        public static Rect GetPreviewRect(this ParentNode node)
-        {
-            return ReflectionUtils.GetPrivateField<Rect>(node, "m_previewRect");
-        }
+        public static Rect GetPreviewRect(this ParentNode node) => ReflectionUtils.GetPrivateField<Rect>(node, "m_previewRect");
 
-        public static bool[] GetPreviewChannels(this ParentNode node)
-        {
-            return ReflectionUtils.GetPrivateField<bool[]>(typeof(ParentNode), node, "m_previewChannels");
-        }
-        
+        public static bool[] GetPreviewChannels(this ParentNode node) => ReflectionUtils.GetPrivateField<bool[]>(typeof(ParentNode), node, "m_previewChannels");
+
         public static int GetActiveChannels(this ParentNode node)
         {
             switch (node.OutputPorts[0].DataType)
@@ -56,7 +57,7 @@ namespace Nessie.ASE.Editor
             {
                 return false;
             }
-            
+
             bool isTextureNode = node.GetType().IsSubclassOf(typeof(TexturePropertyNode));
             return isTextureNode ? ((TexturePropertyNode)node).IsValid : ReflectionUtils.GetPrivateField<bool>(node, "m_drawPreview");
         }
