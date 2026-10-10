@@ -19,10 +19,12 @@ namespace Nessie.ASE.Editor
         private const string HARMONY_ID = "Nessie.ASE.ColorDebugPatch";
 
         private const string GLOBAL_EVENT_HANDLER = "globalEventHandler";
+        private const string PREVIEW_TEXTURE = "PreviewTexture";
 
         private static readonly string[] _colorPrefixes = { "R", "G", "B", "A" };
 
         private static readonly FieldInfo _globalEventHandlerField = typeof(EditorApplication).GetField(GLOBAL_EVENT_HANDLER, ReflectionUtils.PRIVATE_STATIC);
+        private static readonly PropertyInfo _previewTextureProperty = typeof(ParentNode).GetProperty(PREVIEW_TEXTURE, ReflectionUtils.PUBLIC_INSTANCED);
 
         private static Texture2D _previewPixel;
 
@@ -205,8 +207,9 @@ namespace Nessie.ASE.Editor
 
             // Push a single pixel from a RT into a Tex2D.
             RenderTexture previousRT = RenderTexture.active;
-            RenderTexture.active = node.PreviewTexture;
-            Vector2 texelPos = PointToTexelCoordinate(mousePos, previewRect, node.PreviewTexture);
+            RenderTexture previewRT = (RenderTexture)_previewTextureProperty.GetValue(node);
+            RenderTexture.active = previewRT;
+            Vector2 texelPos = PointToTexelCoordinate(mousePos, previewRect, previewRT);
             PreviewPixel.ReadPixels(new Rect(texelPos.x, texelPos.y, 1f, 1f), 0, 0, false);
             RenderTexture.active = previousRT;
 
