@@ -15,13 +15,13 @@ namespace Nessie.ASE.Editor
     {
         #region Private Fields
 
-        private const string m_harmonyID = "Nessie.ASE.ColorDebugPatch";
+        private const string HARMONY_ID = "Nessie.ASE.ColorDebugPatch";
 
-        private static Texture2D m_previewPixel;
+        private static Texture2D _previewPixel;
 
-        private static readonly bool m_didBindKeyPress;
-        private static bool m_isHoldingHotkey;
-        private static bool m_tooltipActive;
+        private static readonly bool _didBindKeyPress;
+        private static bool _isHoldingHotkey;
+        private static bool _tooltipActive;
 
         #endregion Private Fields
 
@@ -33,15 +33,15 @@ namespace Nessie.ASE.Editor
         {
             get
             {
-                if (m_previewPixel == null)
+                if (_previewPixel == null)
                 {
-                    m_previewPixel = new Texture2D(
+                    _previewPixel = new Texture2D(
                         1, 1,
                         GraphicsFormat.R32G32B32A32_SFloat,
                         TextureCreationFlags.None);
                 }
 
-                return m_previewPixel;
+                return _previewPixel;
             }
         }
 
@@ -53,31 +53,31 @@ namespace Nessie.ASE.Editor
         {
             AssemblyReloadEvents.afterAssemblyReload += PostAssemblyReload;
 
-            FieldInfo info = typeof(EditorApplication).GetField("globalEventHandler", ReflectionUtils.PrivateStatic);
+            FieldInfo info = typeof(EditorApplication).GetField("globalEventHandler", ReflectionUtils.PRIVATE_STATIC);
             if (info != null)
             {
                 EditorApplication.CallbackFunction value = (EditorApplication.CallbackFunction)info.GetValue(null);
                 value += OnGlobalKeyPress;
                 info.SetValue(null, value);
-                m_didBindKeyPress = true;
+                _didBindKeyPress = true;
             }
         }
 
         private static void PostAssemblyReload()
         {
-            Harmony harmony = new(m_harmonyID);
+            Harmony harmony = new(HARMONY_ID);
 
             harmony.PatchAll();
         }
 
-        private static void OnGlobalKeyPress() => m_isHoldingHotkey = Event.current != null && Event.current.control;
+        private static void OnGlobalKeyPress() => _isHoldingHotkey = Event.current != null && Event.current.control;
 
         [HarmonyPatch(typeof(AmplifyShaderEditorWindow), nameof(AmplifyShaderEditorWindow.UpdateNodePreviewListAndTime))]
         private static class PatchWindowUpdate
         {
             private static void Prefix(AmplifyShaderEditorWindow __instance, ref bool ___m_repaintIsDirty)
             {
-                if (!UseHotkey || !m_didBindKeyPress)
+                if (!UseHotkey || !_didBindKeyPress)
                 {
                     return;
                 }
@@ -87,14 +87,14 @@ namespace Nessie.ASE.Editor
                     return;
                 }
 
-                if (m_isHoldingHotkey)
+                if (_isHoldingHotkey)
                 {
-                    m_tooltipActive = true;
+                    _tooltipActive = true;
                     ___m_repaintIsDirty = true;
                 }
-                else if (m_tooltipActive)
+                else if (_tooltipActive)
                 {
-                    m_tooltipActive = false;
+                    _tooltipActive = false;
                     ___m_repaintIsDirty = true;
                 }
             }
@@ -105,7 +105,7 @@ namespace Nessie.ASE.Editor
         {
             private static void Postfix(ParentGraph ___m_customGraph, ParentGraph ___m_mainGraphInstance, Vector2 ___m_currentMousePos2D)
             {
-                if (!m_tooltipActive)
+                if (!_tooltipActive)
                 {
                     return;
                 }
@@ -126,7 +126,7 @@ namespace Nessie.ASE.Editor
         {
             private static void Postfix()
             {
-                if (m_previewPixel == null)
+                if (_previewPixel == null)
                 {
                     Object.DestroyImmediate(PreviewPixel);
                 }
