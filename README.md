@@ -18,6 +18,10 @@ Each channel is displayed and represented using a full 32-bit float, it also inc
 
 https://user-images.githubusercontent.com/35258953/163673829-e82acebc-54b3-4c57-a99f-cc7f5daf3928.mp4
 
+### Installation
+
+UPM: `https://github.com/Nestorboy/Unity-SVG-MSDF.git`
+
 ### Requirements
 
 - [Amplify Shader Editor](http://amplify.pt/unity/amplify-shader-editor/)
