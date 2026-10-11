@@ -1,5 +1,11 @@
 # ASE Color Debug
 
+> [!WARNING]
+> As of Amplify Shader Editor 1.9.9.13, this package is no longer necessary.
+> ASE now has official support for debugging using the node previews by holding CTRL.
+> This package is safe to remove from any project that is using ASE 1.9.9.13 or above.
+> This extension will remain available purely for backwards compatibility reasons.
+
 A custom Amplify Shader Editor feature which enables the ability to display the color values of a given pixel from a node preview.
 
 ### Description
